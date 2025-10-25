@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   get 'inertia-example', to: 'inertia_example#index'
   get 'chat', to: 'chat#index'
+  get 'chat/messages', to: 'chat#messages'
   post 'chat/create_room', to: 'chat#create_room'
+  post 'chat/set_user_name', to: 'chat#set_user_name'
   root 'chat#index'
   
   # Health check endpoint

@@ -2,6 +2,7 @@ import React from 'react';
 
 const ChatMessage = ({ message, currentUser }) => {
   const isCurrentUser = message.user === currentUser;
+  const displayName = isCurrentUser ? 'You' : message.user;
   
   return (
     <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}>
@@ -12,7 +13,7 @@ const ChatMessage = ({ message, currentUser }) => {
             : 'bg-white text-gray-800 rounded-bl-none border border-gray-200'
         }`}
       >
-        <div className="font-semibold text-sm">{message.user}</div>
+        <div className="font-semibold text-sm">{displayName}</div>
         <div>{message.content}</div>
         <div className={`text-xs mt-1 ${isCurrentUser ? 'text-blue-100' : 'text-gray-500'}`}>
           {message.timestamp}
