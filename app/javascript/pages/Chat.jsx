@@ -14,6 +14,7 @@ export default function Chat({ chatrooms, messages, current_user }) {
   const [userName, setUserName] = useState(current_user)
   const [showNameForm, setShowNameForm] = useState(false)
   const [newUserName, setNewUserName] = useState(current_user)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   
   // Create ActionCable consumer
   useEffect(() => {
@@ -71,6 +72,9 @@ export default function Chat({ chatrooms, messages, current_user }) {
   
   const handleChatroomSelect = (chatroom) => {
     setCurrentChatroom(chatroom)
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
   }
   
   const handleSetName = (e) => {
@@ -130,22 +134,49 @@ export default function Chat({ chatrooms, messages, current_user }) {
       )}
       
       <div className="flex h-screen bg-gray-100">
-        {/* Sidebar */}
-        <ChatSidebar 
-          chatrooms={chatrooms}
-          currentChatroom={currentChatroom}
-          onChatroomSelect={handleChatroomSelect}
-          userName={userName}
-          onUserNameClick={() => setShowNameForm(true)}
-          className="w-64 md:w-1/4"
-        />
+        {/* Mobile sidebar overlay */}
+        {sidebarOpen && (
+          <div 
+            className="fixed inset-0 z-40 bg-black bg-opacity-50 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          ></div>
+        )}        
+        <div 
+          className={`fixed md:relative z-50 transform transition-transform duration-300 ease-in-out md:transform-none md:z-auto
+            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
+            md:translate-x-0 w-64 h-full md:h-auto`}
+        >
+          <ChatSidebar 
+            chatrooms={chatrooms}
+            currentChatroom={currentChatroom}
+            onChatroomSelect={handleChatroomSelect}
+            userName={userName}
+            onUserNameClick={() => setShowNameForm(true)}
+            className="h-full md:h-full"
+          />
+        </div>
         
         {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col w-full">
           <div className="bg-white p-4 border-b border-gray-300 flex justify-between items-center">
-            <Heading level={2} className="text-lg">
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            
+            <div className="md:hidden text-lg font-semibold truncate mx-2">
+              {currentChatroom ? currentChatroom.name : 'Chat App'}
+            </div>
+            
+            <Heading level={2} className="text-lg hidden md:block">
               {currentChatroom ? currentChatroom.name : 'Select a chatroom'}
-            </Heading>
+            </Heading>            
             <div className="text-sm text-gray-600">
               Logged in as: <span className="font-semibold">{userName}</span>
               <button 
